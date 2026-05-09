@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>配件訂貨 App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Barcode+39&family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>配件訂貨專用裝置</h1>
+      <p>手機直式專用配件卡片訂貨清單</p>
+    </header>
+
+    <section class="add-panel">
+      <div class="panel-head">
+        <h2>新增配件</h2>
+        <div class="theme-actions">
+          <button type="button" id="toggle-form-btn" class="theme-btn">收疊</button>
+          <button type="button" id="light-mode-btn" class="theme-btn">明亮模式</button>
+          <button type="button" id="dark-mode-btn" class="theme-btn">黑暗模式</button>
+        </div>
+      </div>
+      <div id="add-form-wrap">
+        <form id="product-form">
+          <label>
+            配件
+            <input id="name" name="name" type="text" required>
+          </label>
+          <label>
+            配件品號
+            <div class="sku-row">
+              <input id="sku" name="sku" type="text" required>
+              <button type="button" id="scan-barcode-btn" class="theme-btn scan-btn">掃描</button>
+            </div>
+          </label>
+          <label>
+            建議訂量
+            <input id="recommendedQty" name="recommendedQty" type="number" min="0" step="1" required>
+          </label>
+          <button type="submit">加入清單</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="list-panel">
+      <div class="list-head">
+        <h2>配件列表</h2>
+        <div class="list-actions">
+          <button type="button" id="import-csv-btn" class="theme-btn">匯入 CSV</button>
+          <button type="button" id="export-csv-btn" class="theme-btn">匯出 CSV</button>
+        </div>
+      </div>
+      <div class="list-toolbar">
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+        <label for="sort-by" class="sort-label">排序</label>
+        <select id="sort-by" class="sort-select">
+          <option value="createdAt">依登錄時間</option>
+          <option value="recommendedQtyDesc">依建議訂量（多至少）</option>
+        </select>
+      </div>
+      <div id="product-list" class="product-list"></div>
+      <p id="loading-hint" class="loading-hint">下拉中，自動載入更多貨品...</p>
+    </section>
+  </main>
+
+  <div id="edit-modal" class="modal-overlay" hidden>
+    <section class="add-panel modal-panel" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h2 id="edit-title">編輯配件</h2>
+      <form id="edit-form">
+        <input id="edit-id" name="id" type="hidden">
+        <label>
+          配件
+          <input id="edit-name" name="name" type="text" required placeholder="">
+        </label>
+        <label>
+          配件品號
+          <input id="edit-sku" name="sku" type="text" required placeholder="">
+        </label>
+        <label>
+          建議訂量
+          <input id="edit-recommendedQty" name="recommendedQty" type="number" min="0" step="1" required>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-edit" class="action-btn modal-cancel-btn">取消</button>
+          <button type="submit" class="action-btn modal-save-btn">儲存變更</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="delete-modal" class="modal-overlay" hidden>
+    <section class="add-panel modal-panel" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <h2 id="delete-title">刪除配件</h2>
+      <p id="delete-message" class="delete-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-delete" class="action-btn modal-cancel-btn">取消</button>
+        <button type="button" id="confirm-delete" class="action-btn modal-delete-btn">確認刪除</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="scan-modal" class="modal-overlay" hidden>
+    <section class="add-panel modal-panel" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+      <h2 id="scan-title">條碼掃描</h2>
+      <div class="scan-preview-wrap">
+        <video id="scan-video" class="scan-video" autoplay playsinline muted></video>
+      </div>
+      <label class="exposure-wrap" for="exposure-slider">
+        曝光補償
+        <input id="exposure-slider" type="range" min="-2" max="2" step="0.1" value="0">
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="close-scan" class="action-btn modal-cancel-btn">關閉</button>
+      </div>
+    </section>
+  </div>
+
+  <template id="product-card-template">
+    <article class="product-card">
+      <div class="card-top">
+        <h3 class="product-name"></h3>
+        <span class="badge">建議訂量：<span class="recommended-qty"></span></span>
+      </div>
+      <p class="product-sku"></p>
+      <div class="barcode-wrap">
+        <p class="barcode-bars"></p>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="action-btn edit-btn">編輯配件</button>
+        <button type="button" class="action-btn delete-btn">刪除配件</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
